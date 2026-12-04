@@ -1,0 +1,12 @@
+{
+  "name": "impyar-landing",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "IMPYar sales / landing site — WordPress theme 'impyar' (what impyar.ir serves; moving to landing.impyar.ir)",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/check.mjs",
+    "leak-check": "node tools/leak-check.mjs"
+  }
+}

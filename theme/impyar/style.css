@@ -1,0 +1,190 @@
+/*
+Theme Name: impyar
+Theme URI: https://impyar.ir
+Author: impyar
+Description: قالب سایت فروش آی ام پی یار؛ با اسکرول، ایمپلنت کاشته می‌شود. متن‌ها و راه‌های ارتباطی از «سفارشی‌سازی ← آی ام پی یار» عوض می‌شوند و درخواست‌ها در منوی «درخواست‌ها» می‌آیند.
+Version: 1.1.0
+Requires at least: 6.0
+Requires PHP: 7.4
+Text Domain: impyar
+*/
+@font-face{font-family:Vazirmatn;src:url(assets/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --navy:#0a1e3a;--deep:#0d274a;--blue:#16406e;--mint:#17b3a0;--mint-hi:#3fe0c8;
+  --paper:#f4f8fa;--ink:#0f2238;--mute:#52657a;--line:#d5e0e8;--gum:#e88a8f;
+  --r:14px;--wrap:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;font-size:17px;line-height:1.95;color:var(--ink);background:var(--paper)}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+.wrap{width:min(100% - 40px,var(--wrap));margin-inline:auto}
+:focus-visible{outline:3px solid var(--mint-hi);outline-offset:3px;border-radius:6px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:2px solid transparent;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.btn-mint{background:var(--mint-hi);color:#062b33}
+.btn-mint:hover{background:#6cecd9}
+.btn-line{border-color:rgba(255,255,255,.45);color:#fff}
+.btn-line:hover{border-color:#fff}
+.btn-sm{min-height:42px;padding:0 18px;font-size:15px}
+.btn-wide{width:100%}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(20px,calc((100vw - var(--wrap))/2));color:#fff;background:rgba(10,30,58,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-name{font-weight:800;font-size:21px}
+.top-nav{display:flex;align-items:center;gap:16px}
+.top-tel{text-decoration:none;font-weight:600;font-size:16px;opacity:.9}
+
+/* ---------- the journey (scroll scene) ---------- */
+.journey{background:var(--navy);color:#fff}
+.js .journey{height:620vh}
+.stage{background:radial-gradient(90% 70% at 22% 62%,#16406e 0,rgba(22,64,110,0) 62%),var(--navy);overflow:hidden}
+.js .stage{position:sticky;top:0;height:100vh;height:100svh}
+.stage-in{height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) 56px minmax(0,1fr);align-items:center;gap:24px;padding-top:76px}
+.panels{position:relative;min-height:25rem}
+.js .panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .35s}
+.js .panel.is-on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.js .panel.is-past{transform:translateY(-22px)}
+.panel h1{font-size:clamp(30px,3.9vw,54px);line-height:1.38;font-weight:800;letter-spacing:-.01em}
+.panel h2{font-size:clamp(28px,3.3vw,46px);line-height:1.4;font-weight:800}
+.panel .lead{margin-top:18px;max-width:34em;font-size:clamp(17px,1.35vw,20px);color:#c8d6e6}
+.panel .num{font-size:clamp(72px,9vw,128px);line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:2px var(--mint-hi);margin-bottom:6px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hint{display:flex;align-items:center;gap:12px;margin-top:38px;font-size:15px;color:#9db2c9}
+.hint i{width:22px;height:36px;border:2px solid #9db2c9;border-radius:12px;position:relative}
+.hint i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--mint-hi);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{transform:none;opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+
+/* depth gauge: where you are among the five steps */
+.gauge{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:min(60vh,430px)}
+.gauge::before,.gauge-fill{position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;border-radius:2px}
+.gauge::before{content:"";background:rgba(255,255,255,.16)}
+.gauge-fill{overflow:hidden}
+.gauge-fill i{display:block;height:100%;background:var(--mint-hi);transform-origin:top;transform:scaleY(0)}
+.gauge li:not(.gauge-fill){position:relative;z-index:1}
+.gauge button{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:var(--navy);color:#9db2c9;font:inherit;font-weight:700;font-size:16px;line-height:1;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.gauge button.is-done{border-color:var(--mint-hi);color:var(--mint-hi)}
+.gauge button.is-on{background:var(--mint-hi);border-color:var(--mint-hi);color:#062b33}
+html:not(.js) .gauge{display:none}
+
+.scene{height:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.scene canvas,.scene .poster{height:min(100%,82vh);width:auto;max-width:100%;aspect-ratio:8/9;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,#000 70%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,#000 70%,transparent);mask-composite:intersect}
+.js .scene .poster{display:none}
+html:not(.js) .scene canvas{display:none}
+
+/* ---------- roles ---------- */
+.roles{padding:clamp(64px,9vw,120px) 0 clamp(48px,7vw,96px)}
+.roles h2,.order h2{font-size:clamp(26px,3vw,40px);line-height:1.45;font-weight:800}
+.sec-lead{margin-top:14px;max-width:40em;color:var(--mute);font-size:18px}
+.roles-in{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.shot{margin:0;border-radius:18px;overflow:hidden;background:#dfe8ee}
+.shot img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+.shot-tall img{aspect-ratio:4/5}
+.role-list{margin-top:30px}
+.role-list>div{display:grid;grid-template-columns:8.5em 1fr;gap:18px;padding:17px 0;border-top:1px solid var(--line)}
+.role-list dt{font-weight:800;font-size:18px;color:var(--blue)}
+.role-list dd{color:var(--mute)}
+
+/* ---------- facts: a real photo beside each ---------- */
+.facts{padding:0 0 clamp(64px,9vw,120px)}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.fact+.fact{margin-top:clamp(40px,6vw,80px)}
+.fact:nth-child(even) .shot{order:2}
+.facts h3{font-size:clamp(22px,2.3vw,30px);line-height:1.5;font-weight:800;margin-bottom:10px}
+.facts p{color:var(--mute);font-size:18px;max-width:30em}
+
+/* ---------- order ---------- */
+.order{background:var(--navy);color:#fff;padding:clamp(72px,9vw,120px) 0}
+.order .sec-lead{color:#c8d6e6}
+.order-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,84px);align-items:start}
+.ways{margin-top:34px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ways li:first-child{grid-column:1/-1}
+.ways a,.ways button{display:flex;flex-direction:column;width:100%;padding:14px 18px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r);background:transparent;color:#fff;font:inherit;text-align:start;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+.ways a:hover,.ways button:hover{border-color:var(--mint-hi);background:rgba(63,224,200,.07)}
+.ways b{font-size:18px}
+.ways span{color:#9db2c9;font-size:15px}
+.ways li:first-child span{font-size:24px;font-weight:700;color:var(--mint-hi);text-align:end;unicode-bidi:plaintext}
+.form{position:relative;background:#fff;color:var(--ink);border-radius:20px;padding:clamp(22px,3vw,36px);display:grid;gap:16px}
+.form label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.form small{font-weight:400;color:var(--mute)}
+.form input,.form textarea{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font:inherit;font-weight:400;color:var(--ink)}
+.form textarea{resize:vertical;line-height:1.8}
+.form input:focus,.form textarea:focus{outline:none;border-color:var(--mint);background:#fff;box-shadow:0 0 0 3px rgba(23,179,160,.18)}
+.form input.is-bad{border-color:#c8323c}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hp{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.form-msg{min-height:1.9em;font-size:15px;font-weight:600}
+.form-msg.is-ok{color:#0b7d6f}
+.form-msg.is-err{color:#b3262f}
+.form.is-sent>:not(.form-msg){display:none}
+.form.is-sent .form-msg{font-size:20px;padding:40px 0;text-align:center}
+
+/* ---------- footer ---------- */
+.foot{background:#071629;color:#c8d6e6;padding:30px 0}
+.foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+.foot-brand{display:flex;align-items:center;gap:12px}
+.foot-brand strong{display:block;color:#fff;font-size:19px;line-height:1.4}
+.foot-brand span{font-size:14px}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:15px}
+.foot-links a{text-decoration:none}
+.foot-links a:hover{color:var(--mint-hi)}
+
+/* ---------- plain pages ---------- */
+.plain{padding:130px 0 80px;max-width:760px}
+.plain h1{font-size:34px;line-height:1.5;margin-bottom:18px}
+.plain-body>*+*{margin-top:1em}
+.plain a{color:var(--blue)}
+
+/* ---------- small screens ---------- */
+@media (max-width:860px){
+  body{font-size:16px}
+  .top{padding:10px 16px}
+  .top-tel{display:none}
+  .stage-in{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-top:66px;padding-bottom:14px;align-items:stretch}
+  .gauge{order:-1;flex-direction:row;height:auto;width:100%;padding:0 4px}
+  .gauge::before,.gauge-fill{top:50%;bottom:auto;left:0;right:0;width:auto;height:4px;margin:-2px 0 0}
+  .gauge-fill i{transform-origin:right;transform:scaleX(0)}
+  .gauge button{width:34px;height:34px;font-size:14px}
+  .scene{order:0;align-items:flex-end}
+  .scene canvas,.scene .poster{height:100%;max-height:46svh}
+  .panels{order:1;min-height:17.5rem}
+  .js .panel{justify-content:flex-start}
+  .panel h1{font-size:26px}
+  .panel h2{font-size:24px}
+  .panel .lead{margin-top:8px;font-size:16px;line-height:1.85}
+  .panel .num{display:none}
+  .cta{margin-top:14px}
+  .hint{margin-top:12px}
+  .hint i{display:none}
+  .roles-in,.fact{grid-template-columns:1fr}
+  .shot-tall img{aspect-ratio:4/3}
+  .fact:nth-child(even) .shot{order:0}
+  .role-list>div{grid-template-columns:1fr;gap:2px;padding:14px 0}
+  .facts p{font-size:16px}
+  .order-in{grid-template-columns:1fr}
+}
+@media (max-width:420px){.form-2{grid-template-columns:1fr}.panel .btn{min-height:46px;padding:0 20px}}
+@media (max-height:620px) and (min-width:861px){.panel .num{display:none}.hint{display:none}}
+
+/* no script, or reduced motion: the journey becomes a plain list */
+html:not(.js) .panel+.panel{margin-top:42px}
+html:not(.js) .stage-in{display:block;padding:110px 0 60px}
+html:not(.js) .scene .poster{height:auto;max-height:70vh;margin:40px auto 0}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hint i::after{animation:none}
+  .js .journey{height:auto}
+  .js .stage{position:static;height:auto}
+  .js .stage-in{display:block;padding:110px 0 60px}
+  .js .panel{position:static;opacity:1;visibility:visible;transform:none;transition:none}
+  .js .panel+.panel{margin-top:42px}
+  .gauge,.hint{display:none}
+  .scene canvas{height:auto;max-height:70vh;margin:40px auto 0}
+}

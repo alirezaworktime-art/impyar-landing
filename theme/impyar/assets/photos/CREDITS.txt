@@ -1,0 +1,7 @@
+Photos in this folder come from Unsplash (https://unsplash.com/license — free for commercial use, no attribution required).
+implant-model.webp  https://unsplash.com/photos/IFL9Hj6os0U  "Dental implant model showing tooth, root, and jawbone"
+tablet-scan.webp    https://unsplash.com/photos/VckdJzo7ig0  "A person in blue medical gloves pointing at a dental scan on a tablet" (Quang Tri Nguyen)
+implant-hand.webp   https://unsplash.com/photos/eHwRLpfHSKY  "Gloved hand holding a dental implant and crown" (cropped)
+clinic-room.webp    https://unsplash.com/photos/Fdku_oMrDvk  "A dental room with a desk and chairs" (Kari Bjorn Photography)
+Downloaded 2026-11-23, resized to 1200 px.
+The implant sequence in ../seq is our own 3D render (scene.py), not a download.
