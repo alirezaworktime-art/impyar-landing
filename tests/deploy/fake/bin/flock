@@ -1,0 +1,3 @@
+#!/bin/bash
+# fake flock (Git Bash has none): tests run one at a time
+exit 0

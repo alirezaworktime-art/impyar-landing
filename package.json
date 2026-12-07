@@ -7,6 +7,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node tools/check.mjs",
-    "leak-check": "node tools/leak-check.mjs"
+    "leak-check": "node tools/leak-check.mjs",
+    "test:deploy": "bash tests/deploy/run.sh",
+    "pack": "bash tools/pack.sh dist"
   }
 }

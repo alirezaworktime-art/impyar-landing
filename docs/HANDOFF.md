@@ -26,7 +26,12 @@
 
 ## Open items
 1. ~~Move to landing.impyar.ir~~: done 2026-12-04 (see above).
-2. No automated deploy. Today the theme is installed by hand (zip upload or copy to `wp-content/themes/impyar`).
+2. ~~No automated deploy~~: GitHub Actions since 2026-12-07 (`.github/workflows/deploy.yml`, server script `deploy/server/landing-deploy.sh`).
+   Environment `production` (branch production only): secrets SSH_KEY, SSH_HOST, SSH_PORT, KNOWN_HOSTS (same values as impyar-backend), variable
+   URL_HOST = landing.impyar.ir. Server: upload folder `/root/impyar-up/<run>`, backups `/root/impyar-landing-backups/<time>` (theme.tgz,
+   db.sql.gz, info, theme.md5; newest 10 kept), lock `/run/lock/impyar-landing.lock`. Only the theme folder changes; the database is only read.
 3. `tests/t-ws1.mjs` needs a local WordPress + PHP (none on this laptop). `npm test` is offline only.
-4. No GitHub repo yet. Before a push: decide public or private, and run `npm run leak-check` first.
+4. ~~No GitHub repo~~: public since 2026-12-07 (owner's choice). Before it, the one local commit was rewritten so the old install scripts
+   hold no admin user name or e-mail (backup of the old history: `Desktop\IMPYar\backups\impyar-landing-before-rewrite-20261207`).
+   Run `npm run leak-check` before every push.
 5. Email from the server does not work (leads only show in the panel). See NEXT-CHAT-ws1.md.

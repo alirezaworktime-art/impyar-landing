@@ -20,6 +20,9 @@ This repo has no link to impyar-backend, impyar-frontend or impyar-tablet (the p
 | `tests/t-ws1.mjs` | Full browser test (64 checks: page, scroll scene, form, admin list). Written for a local WordPress on Linux: `SITE=` + a `wp-load.php` path + Chrome. Not run here. |
 | `tools/install-local.php` | Installs a throw-away local WordPress with this theme (for `t-ws1.mjs`). |
 | `deploy/server/` | The scripts that installed the site on the server on 2026-11-23 (`ws1-install.sh`, `ws1-finish.sh`; read-only checks `recon/reach/ws1-check`). They still name impyar.ir (written before the move). **For reference only. Do not run them**: they change nginx/PHP/DB on a server that hosts other clinics. They contain no password (made at random when they run), and no admin user name or e-mail (given as `WP_ADMIN_USER` / `WP_ADMIN_EMAIL` when run). |
+| `deploy/server/landing-deploy.sh` | The deploy script the GitHub Actions workflow runs on the server: `preflight`, `deploy`, `rollback` (theme only; backup of theme + database first; every check failed → old theme back). Tested on a fake server by `tests/deploy/run.sh`. |
+| `.github/workflows/` | `deploy.yml` (main: checks; production: checks + deploy to landing.impyar.ir), `guard.yml` (only main may be merged into production). |
+| `tools/pack.sh` | Packs the theme into `dist/landing-theme-<ver>.tgz` (same bytes every time; md5 = the theme). |
 | `tools/leak-check.mjs` | `npm run leak-check`: secrets and server IPs in files and history. Never prints the value. |
 | `docs/` | `HANDOFF.md` (state, what is missing), `NEXT-CHAT-ws1.md` (the note from the chat that built the site). |
 
@@ -28,7 +31,10 @@ This repo has no link to impyar-backend, impyar-frontend or impyar-tablet (the p
 npm test          # offline theme checks + SAME against live 1.1.0
 npm run build     # dist/impyar-theme-1.1.0.zip
 npm run leak-check
+bash tests/deploy/run.sh   # deploy script against a fake server (no network)
 ```
 
 ## Branches
-`main` (work) and `production` (what runs on the site). Nothing is on GitHub yet.
+`main` (work, checks only) and `production` (what runs on landing.impyar.ir). GitHub: https://github.com/alirezaworktime-art/impyar-landing (public).
+Release: raise `Version:` in `style.css` and `IMPYAR_VER` together on main → pull request main → production → GitHub Actions deploys.
+Run-workflow button on production: `preflight` (changes nothing), `deploy`, `rollback` (type ROLLBACK). Details: `docs/HANDOFF.md`.

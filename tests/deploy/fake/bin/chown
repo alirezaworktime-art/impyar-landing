@@ -1,0 +1,3 @@
+#!/bin/bash
+# fake chown: the test folder has no impyarwp user
+exit 0
