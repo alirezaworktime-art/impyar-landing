@@ -1,0 +1,12 @@
+#!/bin/bash
+# fake wp-cli for tests/deploy/run.sh: state files in $LANDING_ROOT/fake (home, active, leads); version from the live style.css.
+# A theme that holds a file LEADS_DROP makes the lead count one lower (to test the "leads kept" check).
+F=$LANDING_ROOT/fake; T=$LANDING_ROOT/var/www/impyar/public/wp-content/themes/impyar
+case "$1 $2" in
+  "option get") [ "$3" = home ] && cat "$F/home";;
+  "theme list") cat "$F/active";;
+  "theme get") sed -n 's/^Version:[[:space:]]*//p' "$T/style.css" | head -1;;
+  "post list") n=$(cat "$F/leads"); [ -f "$T/LEADS_DROP" ] && n=$((n-1)); echo "$n";;
+  "db export") [ -f "$F/db-fail" ] && exit 1; echo "-- fake dump of impyar_wp";;
+  *) echo "fake wp: unknown $*" >&2; exit 1;;
+esac

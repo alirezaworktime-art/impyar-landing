@@ -1,0 +1,12 @@
+#!/bin/bash
+# fake curl for tests/deploy/run.sh: the home page of landing.impyar.ir as the live theme would render it (style.css?ver=<Version>).
+# A theme that holds a file FAIL_PAGE answers 500; $LANDING_ROOT/fake/down makes the site unreachable (000).
+o=/dev/null; url=""
+while [ $# -gt 0 ]; do case "$1" in -o) o=$2; shift;; -w|-m|--resolve) shift;; -*) ;; *) url=$1;; esac; shift; done
+T=$LANDING_ROOT/var/www/impyar/public/wp-content/themes/impyar
+[ "$url" = https://landing.impyar.ir/ ] || { printf 000; exit 6; }
+[ -f "$LANDING_ROOT/fake/down" ] && { printf 000; exit 7; }
+[ -f "$T/FAIL_PAGE" ] && { echo "error" > "$o"; printf 500; exit 0; }
+v=$(sed -n 's/^Version:[[:space:]]*//p' "$T/style.css" | head -1 | tr -d '\r')
+printf '<html><link rel="stylesheet" href="https://landing.impyar.ir/wp-content/themes/impyar/style.css?ver=%s"></html>\n' "$v" > "$o"
+printf 200

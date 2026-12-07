@@ -1,0 +1,23 @@
+# production accepts pull requests only from main of this same repo (required check "source branch" in the ruleset, which also
+# forbids direct pushes, force pushes and deleting the branch). pull_request_target: the check comes from the target branch
+# itself, checks out nothing and runs no code from the pull request.
+name: Guard
+on:
+  pull_request_target:
+    branches: [production]
+    types: [opened, synchronize, reopened, edited]
+permissions: {}
+jobs:
+  source:
+    name: source branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only main may be merged into production
+        env:
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          echo "pull request: $HEAD_REPO:$HEAD → production (allowed: main)"
+          [ "$HEAD" = main ] && [ "$HEAD_REPO" = "$BASE_REPO" ] || { echo "refused: only '$BASE_REPO:main' may be merged into production"; exit 1; }
+          echo ok

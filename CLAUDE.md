@@ -12,7 +12,8 @@
 ## How to work
 Branch from `main` → edit `theme/impyar/` → bump `Version:` in `style.css` and `IMPYAR_VER` in `functions.php` together →
 `npm test` (ALL OK; it says SAME or lists what changed against live 1.1.0) → `npm run leak-check` → `npm run build` (zip + md5) →
-the owner installs the zip, or deploys with their explicit yes → merge into `production` only what runs on the site.
+`bash tests/deploy/run.sh` (ALL OK) → push main (CI) → with the owner's yes a pull request main → production: GitHub Actions deploys to
+landing.impyar.ir (never impyar.ir: that is the clinic product).
 After a release, refresh `tests/theme-1.1.0.md5` to the new live version (rename it), with the owner's yes.
 
 ## Start here

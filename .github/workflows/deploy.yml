@@ -1,0 +1,130 @@
+# Landing site https://landing.impyar.ir (WordPress theme 'impyar'). Never impyar.ir / www: that is the IMPYar clinic product.
+# main: checks only (theme tests, deploy tests on a fake server, leak check, pack). production: the same, then deploy.
+# Order: main → production by a pull request (guard.yml + ruleset allow only main into production).
+# What the server does (deploy/server/landing-deploy.sh): theme CODE only, the database is only read and backed up ·
+# right site (nginx impyar-landing serves landing.impyar.ir, WordPress home, active theme) · healthy before · md5 of the archive ·
+# same files = nothing to do · changed files need a higher Version · backup theme + database · install · files, version,
+# active theme, home, leads kept, home page loads the new version — otherwise the old theme goes back (BLOCKED, exit 1).
+# Run-workflow button (branch production): deploy | preflight (changes nothing) | rollback (type ROLLBACK).
+# Needs, in the Environment 'production' of this repo (limited to the branch production): secrets SSH_KEY, SSH_HOST, SSH_PORT,
+# KNOWN_HOSTS; variable URL_HOST (landing.impyar.ir). Nothing at repo level.
+name: Deploy
+on:
+  push:
+    branches: [main, production]
+  pull_request:
+    branches: [main, production]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'deploy | preflight (check, change nothing) | rollback (the theme before the last deploy)'
+        type: choice
+        options: [deploy, preflight, rollback]
+        default: deploy
+      confirm:
+        description: 'for rollback type ROLLBACK'
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: landing-${{ github.ref }}-${{ inputs.action || 'deploy' }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: ${{ (inputs.action || 'deploy') == 'deploy' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      ver: ${{ steps.p.outputs.ver }}
+      md5: ${{ steps.p.outputs.md5 }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Theme tests
+        run: npm test
+      - name: Deploy tests (fake server)
+        run: bash tests/deploy/run.sh
+      - name: Leak check (all history)
+        run: npm run -s leak-check
+      - name: Pack
+        id: p
+        run: |
+          set -euo pipefail
+          read -r VER MD5 F < <(bash tools/pack.sh dist)
+          echo "theme $VER  md5 $MD5"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"; echo "md5=$MD5" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: theme, path: 'dist/landing-theme-*.tgz', retention-days: 30 }
+
+  deploy:
+    needs: build
+    if: ${{ always() && github.ref_name == 'production' && github.event_name != 'pull_request' && !(github.event_name == 'push' && github.event.created) && (needs.build.result == 'success' || ((inputs.action || 'deploy') != 'deploy' && needs.build.result == 'skipped')) }}
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Triggered by
+        env: { EV: '${{ github.event_name }}', SHA: '${{ github.sha }}', ACT: '${{ inputs.action }}' }
+        run: echo "$EV production $SHA action=${ACT:-deploy}"
+      - name: SSH setup
+        env:
+          KEY: ${{ secrets.SSH_KEY }}
+          HOST: ${{ secrets.SSH_HOST }}
+          PORT: ${{ secrets.SSH_PORT }}
+          KNOWN: ${{ secrets.KNOWN_HOSTS }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$HOST" ] && [ -n "$PORT" ] && [ -n "$KNOWN" ] || { echo "secrets SSH_KEY / SSH_HOST / SSH_PORT / KNOWN_HOSTS are missing in Environment 'production'"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key; chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host srv\n  HostName %s\n  Port %s\n  User root\n  IdentityFile ~/.ssh/deploy_key\n  BatchMode yes\n  StrictHostKeyChecking yes\n  LogLevel ERROR\n  ConnectTimeout 30\n  ServerAliveInterval 30\n  ServerAliveCountMax 10\n' "$HOST" "$PORT" > ~/.ssh/config
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: deploy/server }
+      - uses: actions/download-artifact@v4
+        if: ${{ (inputs.action || 'deploy') == 'deploy' }}
+        with: { name: theme }
+      - name: Run on the server
+        env:
+          ACT: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirm }}
+          VER: ${{ needs.build.outputs.ver }}
+          MD5: ${{ needs.build.outputs.md5 }}
+          ID: ${{ github.run_id }}-${{ github.run_attempt }}-landing
+        run: |
+          set -uo pipefail
+          ACT=${ACT:-deploy}; U=/root/impyar-up/$ID
+          case "$ACT" in
+            deploy) CMD="landing-deploy.sh deploy $VER $MD5 $U/landing-theme-$VER.tgz";;
+            preflight) CMD="landing-deploy.sh preflight";;
+            rollback) [ "$CONFIRM" = ROLLBACK ] || { echo "rollback puts the theme of before the last deploy back: type ROLLBACK in 'confirm'"; exit 1; }
+              CMD="landing-deploy.sh rollback";;
+            *) echo "unknown action"; exit 1;;
+          esac
+          echo "action: $ACT on landing.impyar.ir"
+          # errors of ssh/scp go to a file that is never printed (they could name the server)
+          s() { ssh srv "$@" 2>>ssh.err; }
+          s "install -d -m 700 /root/impyar-up $U" || { echo "FAILED: cannot reach the server"; exit 1; }   # private upload folder (never /tmp)
+          tar -C deploy/server -cf - landing-deploy.sh | s "tar -C $U -xf - && sed --in-place 's/\r$//' $U/landing-deploy.sh" || { echo "FAILED: upload of the script"; exit 1; }
+          if [ "$ACT" = deploy ]; then scp -q "landing-theme-$VER.tgz" "srv:$U/" 2>>ssh.err || { echo "FAILED: upload of the theme"; exit 1; }; fi
+          # detached on the server: a dropped link or a cancelled run never leaves a half-done install.
+          # run.log = the script's stdout (steps and OK/FAILED only); its stderr goes to run.err, which stays on the server.
+          s "setsid nohup bash -c 'bash $U/$CMD > $U/run.log 2> $U/run.err; echo \$? > $U/run.rc' >/dev/null 2>&1 < /dev/null &" || { echo "FAILED: start on the server"; exit 1; }
+          r=""; for i in $(seq 1 240); do sleep 10      # 40 min: a deploy may first wait for another one (server lock)
+            r=$(s "cat $U/run.rc 2>/dev/null" || true); [ -n "$r" ] && break; done
+          s "cat $U/run.log" || true
+          [ -n "$r" ] || { echo "no result after 40 minutes: look at run.log in the upload folder on the server"; exit 1; }
+          s "rm -f $U/*.tgz" || true
+          exit "$r"
+      - name: Check from outside
+        env: { URL_HOST: '${{ vars.URL_HOST }}', ACT: '${{ inputs.action }}', VER: '${{ needs.build.outputs.ver }}' }
+        run: |
+          [ "$URL_HOST" = landing.impyar.ir ] || { echo "variable URL_HOST must be landing.impyar.ir (is '$URL_HOST')"; exit 1; }
+          code=$(curl -s -o page.html -m 30 -w '%{http_code}' "https://$URL_HOST/"); echo "https://$URL_HOST/ → $code"
+          [ "$code" = 200 ] || exit 1
+          if [ "${ACT:-deploy}" = deploy ]; then grep -q "themes/impyar/style.css?ver=$VER" page.html && echo "theme $VER loaded" || { echo "page does not load theme $VER"; exit 1; }; fi
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ssh.err page.html
