@@ -1,8 +1,8 @@
 // npm test — offline checks of the WordPress theme in theme/impyar (no PHP or WordPress needed).
-// 1. every file the live page (impyar.ir, 2026-12-04) loads exists in the theme; exactly 64 scroll frames
+// 1. every file the live page (then impyar.ir, 2026-12-04; now landing.impyar.ir) loads exists in the theme; exactly 64 scroll frames
 // 2. no outside resources (fonts/CDNs) in php/css/js
 // 3. style.css header: Theme Name impyar + Version
-// 4. compares the theme with tests/theme-1.1.0.md5 (the 1.1.0 files that run on impyar.ir) — prints SAME or what changed
+// 4. compares the theme with tests/theme-1.1.0.md5 (the 1.1.0 files that run on landing.impyar.ir) — prints SAME or what changed
 import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const T = path.join(root, 'theme/impyar');
@@ -40,8 +40,8 @@ if (fver) ok(fver === ver, `functions.php version ${fver} = style.css ${ver}`);
 const ref = new Map(fs.readFileSync(path.join(root, 'tests/theme-1.1.0.md5'), 'utf8').trim().split('\n').map(l => { const [h, ...p] = l.split('  '); return [p.join('  '), h]; }));
 const md5 = f => crypto.createHash('md5').update(fs.readFileSync(path.join(T, f))).digest('hex');
 const changed = files.filter(f => ref.has(f) && ref.get(f) !== md5(f)), added = files.filter(f => !ref.has(f)), gone = [...ref.keys()].filter(f => !files.includes(f));
-console.log(changed.length + added.length + gone.length === 0 ? `theme = 1.1.0 on impyar.ir: SAME (${files.length} files)`
-  : `theme differs from 1.1.0 on impyar.ir: ${changed.length} changed, ${added.length} added, ${gone.length} removed\n` +
+console.log(changed.length + added.length + gone.length === 0 ? `theme = live 1.1.0 (landing.impyar.ir): SAME (${files.length} files)`
+  : `theme differs from live 1.1.0 (landing.impyar.ir): ${changed.length} changed, ${added.length} added, ${gone.length} removed\n` +
     [...changed.map(f => '  changed ' + f), ...added.map(f => '  added   ' + f), ...gone.map(f => '  removed ' + f)].join('\n'));
 
 console.log(bad ? `\n${bad} of ${n} checks FAILED` : `\nALL OK (${n} checks, theme ${ver})`);
